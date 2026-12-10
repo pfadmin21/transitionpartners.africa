@@ -118,4 +118,172 @@ function closeMenu({restore=true}={}){if(menu.hidden)return;menu.hidden=true;tog
 function openMenu(){lastFocus=document.activeElement;menu.hidden=false;toggle.setAttribute('aria-expanded','true');document.getElementById('header').inert=true;view.inert=true;document.getElementById('footer').inert=true;document.getElementById('page-cta').inert=true;document.body.style.overflow='hidden';document.getElementById('menu-close').focus()}
 toggle.addEventListener('click',openMenu);document.getElementById('menu-close').addEventListener('click',()=>closeMenu());menu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeMenu()}if(e.key==='Tab'){const els=[...menu.querySelectorAll('a,button,select')].filter(e=>e.getBoundingClientRect().width>0);const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 for(const id of ['audience','menu-audience'])document.getElementById(id).addEventListener('change',e=>{role=e.target.value;try{sessionStorage.setItem('tap-perspective',role)}catch{}render()});document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const target=a.getAttribute('href').slice(1);if(target==='view')return;if(!pageTitles[target])return;e.preventDefault();closeMenu({restore:false});if(location.hash==='#'+target)render({focus:true});else location.hash=target});window.addEventListener('hashchange',()=>render({focus:true}));render();
-</script></body></html>
+</script><!-- ============ TAP "spice" layer: colour intro, colour chapter wipes, kinetic type, count-ups ============
+     Self-contained: paste right before </body>. Respects prefers-reduced-motion. Remove this block to switch it all off. -->
+<style id="tap-spice-css">
+:root{--spice:#1FBF75}
+.spice-splash{position:fixed;inset:0;z-index:9999;background:#14232B;display:grid;place-items:center;color:#fff;cursor:pointer;
+  transition:transform .65s cubic-bezier(.7,0,.2,1),background-color .08s linear}
+.spice-splash.out{transform:translateY(-102%)}
+.spice-splash.beat .spice-mark{animation:spiceBeat .28s ease-out}
+.spice-mark{display:flex;align-items:center;gap:clamp(18px,3vw,48px)}
+.spice-mark strong{display:flex;font-size:clamp(96px,17vw,260px);line-height:1;letter-spacing:-.05em;font-weight:500}
+.spice-mark strong span{display:inline-block;opacity:0;transform:translateY(35%) scale(1.3)}
+.spice-mark strong span.in{animation:spiceSlam .22s cubic-bezier(.2,.9,.3,1.25) forwards}
+.spice-mark small{font-size:clamp(11px,1.35vw,19px);letter-spacing:.14em;line-height:1.7;border-left:1px solid #ffffffaa;padding-left:clamp(14px,2vw,30px);opacity:0;transform:translateX(-12px);transition:opacity .35s,transform .35s}
+.spice-mark small.in{opacity:1;transform:none}
+.spice-skip{position:absolute;bottom:28px;right:32px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+@keyframes spiceSlam{to{opacity:1;transform:none}}
+@keyframes spiceBeat{from{transform:scale(1.045)}to{transform:scale(1)}}
+
+.spice-wipe{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden}
+.spice-wipe-panel{position:absolute;top:0;bottom:0;left:-20%;right:-20%;background:var(--c);display:grid;place-items:center;
+  transform:translateX(-125%) skewX(-12deg);transition:transform .36s cubic-bezier(.7,0,.25,1);box-shadow:-26px 0 0 #fff,26px 0 0 #fff}
+.spice-wipe.in .spice-wipe-panel{transform:translateX(0) skewX(-12deg)}
+.spice-wipe.out .spice-wipe-panel{transform:translateX(125%) skewX(-12deg);transition-duration:.5s}
+.spice-wipe b{display:block;transform:skewX(12deg) scale(1.3);opacity:0;font-size:clamp(40px,8vw,150px);font-weight:800;letter-spacing:-.04em;
+  line-height:1;text-transform:uppercase;text-align:center;padding:0 16%;transition:transform .26s .12s cubic-bezier(.2,.9,.3,1.25),opacity .2s .12s}
+.spice-wipe.in b{opacity:1;transform:skewX(12deg) scale(1)}
+.spice-wipe i{position:absolute;right:24%;bottom:8%;font-style:normal;font-weight:800;font-size:22px;letter-spacing:-.02em;transform:skewX(12deg);opacity:.9}
+
+.kicker::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--spice);margin-right:10px;vertical-align:1px;
+  transition:background-color .3s}
+.spice-line{display:block;height:4px;width:0;max-width:140px;background:var(--spice);border-radius:2px;margin-top:20px;transition:width .8s .25s cubic-bezier(.2,.8,.2,1)}
+.spice-line.in{width:140px}
+.spice-rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.spice-rv.in{opacity:1;transform:none}
+.spice-word{display:inline-block;opacity:0;transform:translateY(.55em);animation:spiceWord .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes spiceWord{to{opacity:1;transform:none}}
+.contact-pill,.pill{transition:box-shadow .25s,transform .25s}
+.contact-pill:hover,.pill:hover{box-shadow:0 0 0 3px var(--spice);transform:translateY(-1px)}
+
+@media (prefers-reduced-motion:reduce){
+  .spice-splash,.spice-wipe{display:none!important}
+  .spice-rv,.spice-word{opacity:1!important;transform:none!important}
+  .spice-line{width:140px}
+}
+</style>
+<script id="tap-spice-js">
+(() => {
+  const COL = {home:'#1FBF75',fund:'#FF6B2C',fund1:'#FF6B2C',fund2:'#7B3FF2',focus:'#00B3A6',energy:'#FF5E5B',water:'#3CB4FF',
+    coast:'#00B3A6',agribusiness:'#B6E83E',agritech:'#1FBF75',approach:'#E83030',markets:'#2F5BFF',people:'#FF78BE',
+    documents:'#FFC531',questions:'#7B3FF2',connect:'#E6337A'};
+  const LIGHT = new Set(['#FFC531','#B6E83E','#3CB4FF']);
+  const ROLE = {investor:'Investor',sponsor:'Project sponsor',partner:'Ecosystem'};
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const titles = (typeof pageTitles !== 'undefined') ? pageTitles : {};
+  const getRole = () => { try { return role } catch { return '' } };
+  const pageOf = () => { const r = location.hash.slice(1) || 'home'; return titles[r] ? r : 'home' };
+
+  /* 1 — colour intro: white T, A, P slam in while the background flips colour */
+  function splash() {
+    if (reduce) return;
+    try { if (sessionStorage.getItem('tap-spice-intro')) return; sessionStorage.setItem('tap-spice-intro', '1') } catch {}
+    const el = document.createElement('div');
+    el.className = 'spice-splash'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="spice-mark"><strong><span>T</span><span>A</span><span>P</span></strong>' +
+                   '<small>TRANSITIONING<br>AFRICA’S POTENTIAL</small></div><div class="spice-skip">Click to enter</div>';
+    document.body.appendChild(el);
+    const bgs = ['#FF6B2C', '#1FBF75', '#E6337A', '#2F5BFF'], beats = [180, 480, 780, 1080];
+    const letters = el.querySelectorAll('strong span'), timers = [];
+    const beat = (bg) => { el.style.backgroundColor = bg; el.classList.remove('beat'); void el.offsetWidth; el.classList.add('beat') };
+    letters.forEach((s, i) => timers.push(setTimeout(() => { s.classList.add('in'); beat(bgs[i]) }, beats[i])));
+    timers.push(setTimeout(() => { el.querySelector('small').classList.add('in'); beat(bgs[3]) }, beats[3]));
+    const end = () => { if (el.dataset.out) return; el.dataset.out = 1; timers.forEach(clearTimeout);
+      el.classList.add('out'); setTimeout(() => el.remove(), 700); removeEventListener('keydown', end) };
+    timers.push(setTimeout(end, 2300)); el.addEventListener('click', end); addEventListener('keydown', end);
+  }
+
+  /* 2 — colour chapter wipe whenever the page (or audience) changes */
+  const original = window.render;
+  let lastPage = pageOf(), lastRole = getRole();
+  window.render = function () {
+    const args = arguments, self = this, p = pageOf(), r = getRole();
+    const changed = p !== lastPage || r !== lastRole;
+    if (reduce || !changed) { const out = original.apply(self, args); enhance(); lastPage = p; lastRole = r; return out }
+    const col = COL[p] || '#1FBF75';
+    const label = r !== lastRole && p === lastPage ? (ROLE[r] || 'TAP') : (p === 'home' ? 'TAP' : (titles[p] || 'TAP'));
+    const w = document.createElement('div');
+    w.className = 'spice-wipe'; w.setAttribute('aria-hidden', 'true');
+    w.style.setProperty('--c', col); w.style.color = LIGHT.has(col) ? '#14232B' : '#fff';
+    w.innerHTML = `<div class="spice-wipe-panel"><b></b><i>TAP</i></div>`;
+    w.querySelector('b').textContent = label;
+    document.body.appendChild(w);
+    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('in')));
+    lastPage = p; lastRole = r;
+    setTimeout(() => {
+      original.apply(self, args); enhance();
+      w.classList.add('out'); setTimeout(() => w.remove(), 560);
+    }, 380);
+  };
+
+  /* 3 — kinetic type, scroll reveals, page-colour accents, count-ups */
+  let io = null;
+  function enhance() {
+    const view = document.getElementById('view'); if (!view) return;
+    const p = pageOf();
+    document.documentElement.style.setProperty('--spice', COL[p] || '#1FBF75');
+    // home hero headline builds word by word
+    const h1 = view.querySelector('.hero h1');
+    if (h1 && !reduce && !h1.dataset.spice) {
+      h1.dataset.spice = 1;
+      h1.setAttribute('aria-label', h1.textContent.trim());
+      let i = 0;
+      [...h1.childNodes].forEach(node => {
+        if (node.nodeType !== 3) return;                       // keep <br> and other elements as they are
+        const frag = document.createDocumentFragment();
+        node.nodeValue.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return }
+          const s = document.createElement('span'); s.className = 'spice-word'; s.setAttribute('aria-hidden', 'true');
+          s.style.animationDelay = (180 + i++ * 75) + 'ms'; s.textContent = part; frag.appendChild(s);
+        });
+        node.replaceWith(frag);
+      });
+    }
+    // coloured underline under the first headline of the page
+    const head = view.querySelector('h1, h2');
+    if (head && !head.nextElementSibling?.classList?.contains('spice-line')) {
+      const line = document.createElement('span'); line.className = 'spice-line'; line.setAttribute('aria-hidden', 'true');
+      head.insertAdjacentElement('afterend', line);
+      requestAnimationFrame(() => requestAnimationFrame(() => line.classList.add('in')));
+    }
+    // scroll reveals
+    if (io) io.disconnect();
+    const items = [...view.querySelectorAll('h2, h3, .reading, article, li, [class*="card"], [class*="tile"]')]
+      .filter(el => !el.closest('.hero') && !el.closest('.spice-rv')).slice(0, 80);
+    if (!reduce && 'IntersectionObserver' in window) {
+      io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }),
+        {rootMargin: '0px 0px -8% 0px'});
+      items.forEach((el, i) => { el.classList.add('spice-rv'); el.style.transitionDelay = `${Math.min(i % 6, 5) * 60}ms`; io.observe(el) });
+      setTimeout(() => items.forEach(el => el.classList.add('in')), 4000);   // safety net: never leave content hidden
+    }
+    countUps(view);
+  }
+
+  function countUps(root) {
+    if (reduce) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const hits = [];
+    while (walker.nextNode()) {
+      const n = walker.currentNode, v = n.nodeValue;
+      const m = v.match(/^(\s*US\$)(\d{1,4})(M.*)$/s) || v.match(/^(\s*)(\d{1,2})(\s+(?:markets|sectors|priority markets).*)$/is);
+      if (m && n.parentElement && !n.parentElement.closest('script,style,.spice-count')) hits.push([n, m]);
+    }
+    hits.forEach(([n, m]) => {
+      const span = document.createElement('span'); span.className = 'spice-count';
+      const target = +m[2]; span.textContent = m[1] + '0' + m[3]; n.replaceWith(span);
+      const run = () => { const t0 = performance.now(), d = 900;
+        const step = now => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
+          span.textContent = m[1] + Math.round(target * e) + m[3]; if (k < 1) requestAnimationFrame(step) };
+        requestAnimationFrame(step) };
+      const o = new IntersectionObserver(es => { if (es[0].isIntersecting) { run(); o.disconnect() } }); o.observe(span);
+    });
+  }
+
+  splash();
+  enhance();
+})();
+</script>
+<!-- ============ end TAP spice layer ============ -->
+</body></html>
