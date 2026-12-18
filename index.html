@@ -123,6 +123,9 @@ for(const id of ['audience','menu-audience'])document.getElementById(id).addEven
 </script><!-- ============ TAP "spice" layer: colour intro, colour chapter wipes, kinetic type, count-ups ============
      Self-contained: paste right before </body>. Respects prefers-reduced-motion. Remove this block to switch it all off. -->
 <style id="tap-spice-css">
+/* count-up numbers keep the size and style of the figure they sit in */
+.spice-count{font:inherit!important;letter-spacing:inherit!important;color:inherit!important;display:inline!important;margin:0!important}
+
 :root{--spice:#1FBF75}
 .spice-splash{position:fixed;inset:0;z-index:9999;background:#14232B;display:grid;place-items:center;color:#fff;cursor:pointer;
   transition:transform .65s cubic-bezier(.7,0,.2,1),background-color .08s linear}
